@@ -341,13 +341,13 @@ final class Weather {
                     float life = t % 1f;
                     flat(b, m, px + (TornadoClient.rand(cycle, 40) - 0.5f) * full,
                             py + 0.012f, pz + (TornadoClient.rand(cycle, 41) - 0.5f) * full,
-                            0.05f + life * 0.35f, 225, 235, 250, (int) (220 * (1 - life)));
+                            0.05f + life * 0.35f, 225, 235, 250, (int) (100 * (1 - life)));
                 }
             } else {
                 // dark wet edge, then a brighter sheet tinted by the sky
-                flat(b, m, px, py, pz, full * 1.15f, 25, 30, 38, 150);
+                flat(b, m, px, py, pz, full * 1.15f, 30, 40, 55, 45);
                 flat(b, m, px, py + 0.004f, pz, full * 0.85f,
-                        (int) (60 + sky.x * 150), (int) (65 + sky.y * 150), (int) (75 + sky.z * 160), 165);
+                        (int) (60 + sky.x * 150), (int) (65 + sky.y * 150), (int) (75 + sky.z * 160), 70);
             }
         }
         BufferUploader.drawWithShader(b.buildOrThrow());
