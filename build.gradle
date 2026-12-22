@@ -1,5 +1,9 @@
+import javax.imageio.ImageIO
+import java.awt.image.BufferedImage
+import java.nio.file.Files
+
 plugins { id 'fabric-loom' version '1.7.4' }
-version = '1.0.0'
+version = '1.1.0'
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.1'
     mappings loom.officialMojangMappings()
@@ -7,3 +11,34 @@ dependencies {
     modImplementation 'net.fabricmc.fabric-api:fabric-api:0.116.4+1.21.1'
 }
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+// --- extra asset files are created here, so nothing needs folders ---
+def assets = 'src/main/resources/assets/tornado'
+def put = { String path, String text ->
+    def f = file("$assets/$path"); f.parentFile.mkdirs(); f.text = text
+}
+put 'blockstates/siren.json', '{"variants":{"":{"model":"tornado:block/siren"}}}'
+put 'models/block/siren.json', '{"parent":"minecraft:block/cube_bottom_top","textures":{"top":"minecraft:block/red_concrete","side":"minecraft:block/note_block","bottom":"minecraft:block/iron_block"}}'
+put 'models/item/siren.json', '{"parent":"tornado:block/siren"}'
+put 'lang/en_us.json', '{"block.tornado.siren":"Tornado Siren"}'
+put 'sounds.json', '{"siren":{"sounds":["tornado:siren"]}}'
+def ogg = file('siren.ogg')
+if (ogg.exists()) {
+    file("$assets/sounds").mkdirs()
+    Files.copy(ogg.toPath(), file("$assets/sounds/siren.ogg").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+}
+def disc = { String name, boolean ring ->
+    def img = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB)
+    for (int x = 0; x < 64; x++) {
+        for (int y = 0; y < 64; y++) {
+            double d = Math.hypot(x - 31.5d, y - 31.5d) / 31.5d
+            double wob = ring ? 0 : 0.12d * Math.sin(Math.atan2(y - 31.5d, x - 31.5d) * 5)
+            double a = ring ? Math.max(0d, 1 - Math.abs(d - 0.85d) * 9) : Math.max(0d, Math.min(1d, (0.85d + wob - d) * 6))
+            img.setRGB(x, y, (((int) (a * 255)) << 24) | 0xFFFFFF)
+        }
+    }
+    def out = file("$assets/textures/$name"); out.parentFile.mkdirs()
+    ImageIO.write(img, 'png', out)
+}
+disc 'puddle.png', false
+disc 'ring.png', true
