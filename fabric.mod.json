@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "tornado",
+  "version": "1.0.0",
+  "name": "Twister",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.tornado.TornadoMod"],
+    "client": ["com.tornado.TornadoClient"]
+  },
+  "depends": { "minecraft": "1.21.1", "fabricloader": ">=0.16.0", "fabric-api": "*" }
+}
