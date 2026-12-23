@@ -31,7 +31,7 @@ public class TornadoClient implements ClientModInitializer {
         int ef, age;
     }
 
-    record Puff(float x, float y, float z, float size, int shade, int alpha, double dist) {}
+    private record Puff(float x, float y, float z, float size, int shade, int alpha, double dist) {}
 
     private static final Map<Integer, View> VIEWS = new HashMap<>();
 
@@ -50,6 +50,9 @@ public class TornadoClient implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.isPaused()) return;
+            float storm = 0;
+            for (View v : VIEWS.values()) storm = Math.max(storm, v.targetForm);
+            WeatherFx.tick(mc, storm);
             for (View v : VIEWS.values()) {
                 v.age++;
                 v.px = v.x; v.py = v.y; v.pz = v.z;
@@ -59,27 +62,26 @@ public class TornadoClient implements ClientModInitializer {
                 v.form += (v.targetForm - v.form) * 0.3f;
             }
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> VIEWS.clear());
+        ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> {
+            VIEWS.clear();
+            WeatherFx.clear();
+        });
         WorldRenderEvents.AFTER_TRANSLUCENT.register(TornadoClient::render);
-        Weather.init();
     }
 
-    static boolean stormNear(double x, double z) {
-        return VIEWS.values().stream().anyMatch(v -> Math.hypot(v.x - x, v.z - z) < 150);
-    }
-
-    static float rand(int i, int salt) {
+    private static float rand(int i, int salt) {
         int h = i * 374761393 + salt * 668265263;
         h = (h ^ (h >>> 13)) * 1274126177;
         return ((h ^ (h >>> 16)) & 0xFFFF) / 65535f;
     }
 
     private static void render(WorldRenderContext ctx) {
+        WeatherFx.render(ctx);   // puddles stay after the tornado has gone
+        if (VIEWS.isEmpty()) return;
         Camera camera = ctx.camera();
         Vec3 cam = camera.getPosition();
         float partial = ctx.tickCounter().getGameTimeDeltaPartialTick(false);
         List<Puff> puffs = new ArrayList<>();
-        Weather.renderGroundAndSky(ctx, puffs);
 
         for (View v : VIEWS.values()) {
             float ox = (float) (Mth.lerp(partial, v.px, v.x) - cam.x);
@@ -87,7 +89,7 @@ public class TornadoClient implements ClientModInitializer {
             float oz = (float) (Mth.lerp(partial, v.pz, v.z) - cam.z);
             float t = (v.age + partial) / 20f;
             float radius = Tornado.RADIUS[v.ef];
-            float spin = 1.2f + v.ef * 0.35f;
+            float spin = 0.5f + v.ef * 0.14f;
 
             // stage 1: cloud gathers. stage 2: funnel drops. stage 3: dust + widening
             float cloud = Mth.clamp(v.form / 0.3f, 0, 1);
@@ -150,7 +152,7 @@ public class TornadoClient implements ClientModInitializer {
         RenderSystem.disableBlend();
     }
 
-    static void add(List<Puff> list, float x, float y, float z, float size, int shade, int alpha) {
+    private static void add(List<Puff> list, float x, float y, float z, float size, int shade, int alpha) {
         if (alpha > 3) list.add(new Puff(x, y, z, size, shade, alpha, x * x + y * y + z * z));
     }
 
