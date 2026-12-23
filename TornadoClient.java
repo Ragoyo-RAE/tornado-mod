@@ -31,7 +31,7 @@ public class TornadoClient implements ClientModInitializer {
         int ef, age;
     }
 
-    private record Puff(float x, float y, float z, float size, int shade, int alpha, double dist) {}
+    record Puff(float x, float y, float z, float size, int shade, int alpha, double dist) {}
 
     private static final Map<Integer, View> VIEWS = new HashMap<>();
 
@@ -67,21 +67,26 @@ public class TornadoClient implements ClientModInitializer {
             WeatherFx.clear();
         });
         WorldRenderEvents.AFTER_TRANSLUCENT.register(TornadoClient::render);
+        Weather.init();
     }
 
-    private static float rand(int i, int salt) {
+    static boolean stormNear(double x, double z) {
+        return VIEWS.values().stream().anyMatch(v -> Math.hypot(v.x - x, v.z - z) < 150);
+    }
+
+    static float rand(int i, int salt) {
         int h = i * 374761393 + salt * 668265263;
         h = (h ^ (h >>> 13)) * 1274126177;
         return ((h ^ (h >>> 16)) & 0xFFFF) / 65535f;
     }
 
     private static void render(WorldRenderContext ctx) {
-        WeatherFx.render(ctx);   // puddles stay after the tornado has gone
-        if (VIEWS.isEmpty()) return;
         Camera camera = ctx.camera();
         Vec3 cam = camera.getPosition();
         float partial = ctx.tickCounter().getGameTimeDeltaPartialTick(false);
         List<Puff> puffs = new ArrayList<>();
+        Weather.renderGroundAndSky(ctx, puffs);
+        WeatherFx.render(ctx);
 
         for (View v : VIEWS.values()) {
             float ox = (float) (Mth.lerp(partial, v.px, v.x) - cam.x);
@@ -152,7 +157,7 @@ public class TornadoClient implements ClientModInitializer {
         RenderSystem.disableBlend();
     }
 
-    private static void add(List<Puff> list, float x, float y, float z, float size, int shade, int alpha) {
+    static void add(List<Puff> list, float x, float y, float z, float size, int shade, int alpha) {
         if (alpha > 3) list.add(new Puff(x, y, z, size, shade, alpha, x * x + y * y + z * z));
     }
 

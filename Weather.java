@@ -79,7 +79,6 @@ final class Weather {
         // about 60 seconds to fill, slower to dry
         wet = Mth.clamp(wet + (raining ? 1f / 1200 : -1f / 2400), 0f, 1f);
         BlockPos me = mc.player.blockPosition();
-        if (ticks % 20 == 0) findPuddles(level, me);
 
         if (raining && !puddles.isEmpty()) {
             for (int i = 0; i < 12; i++) {
@@ -167,7 +166,7 @@ final class Weather {
             float x = (float) (h.x + h.vx * partial - cam.x);
             float y = (float) (h.y + h.vy * partial - cam.y);
             float z = (float) (h.z + h.vz * partial - cam.z);
-            float tall = h.size + (float) Math.max(0, -h.vy - 0.3) * 0.25f;
+            float tall = h.size;
             quad(b, m, x, y, z, new Vector3f(right).mul(h.size), new Vector3f(0, tall, 0),
                     230, 240, 255, 235);
         }

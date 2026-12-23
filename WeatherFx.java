@@ -21,7 +21,7 @@ import java.util.*;
 /** Client-only rain drops, round hail, and rippling puddles. */
 final class WeatherFx {
     // lower these if FPS drops
-    private static final int MAX_DROPS = 500, MAX_HAIL = 120, MAX_PUDDLES = 45;
+    private static final int MAX_DROPS = 500, MAX_HAIL = 0, MAX_PUDDLES = 45;
     private static final int SIDES = 32, RINGS = 8;
 
     private static final class Drop { double x, y, z, py, floor, speed; }
